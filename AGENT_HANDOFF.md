@@ -1,66 +1,60 @@
 # NeuroScope — Development Handoff
 
 ## Original Assignment
-Project objective: Build and verify a browser-based neural network visualizer.
+Project objective: Build, verify, and deliver a browser-based neural network visualizer.
 Repository: https://github.com/Hash-ir777/NeuroScope
 Specification: PROJECT_SPEC.md
 Development instructions: AGENTS.md
 
 ## Current Status
-Current milestone: M3
-Current task: Finish documentation and verify final remote delivery.
-Verified acceptance criteria: 19/22
-Last checkpoint: Working application (ec806e2).
+Current milestone: M4, portfolio readiness.
+Current task: Final delivery checkpoint.
+Verified acceptance criteria: 22/22.
+Last checkpoint: Browser-verified model rendering, 326f409. Git history identifies the final documentation commit.
 
 ## Completed Work
-- [x] Inspected the empty workspace and persisted the project specification and development instructions.
-
-- [x] Verified MLP forward pass, finite differences, deterministic XOR loss reduction and convergence, and all four datasets — src/engine, tests/engine.test.ts.
-
-- [x] Built the React application, training controls, visualizations, inspector, and field guide — src/App.tsx, src/components, src/hooks. Production build passes.
-
-- [x] Verified that model snapshots preserve published weights and activations until the next frame — src/hooks/useTraining.ts, src/engine/mlp.ts, tests/engine.test.ts.
-- [x] Confirmed heatmap updates during training, point clicks update inspection, and mobile Step and Reset work.
+- [x] Implemented a deterministic MLP, stable activations and loss, mini-batch SGD, and four synthetic datasets — src/engine.
+- [x] Verified forward propagation, derivatives, gradients, weight updates, numerical stability, and XOR convergence — tests/engine.test.ts.
+- [x] Verified Play, Pause, single-epoch Step, learning-rate changes, model reconfiguration, and both resets — src/hooks/useTraining.ts, src/components/ControlPanel.tsx.
+- [x] Verified live network and heatmap rendering, selection of plotted samples and neurons, real loss and accuracy charts, and mobile controls — src/components, src/App.tsx.
+- [x] Documented setup, mathematics, testing, and static hosting — README.md and docs/neuroscope.jpg.
 
 ## Partially Completed Work
-- Final documentation and repository delivery are in progress.
+None.
 
 ## Pending Work
-- [ ] P0: Implement and test the mathematical engine.
-- [ ] P0: Build the training interface and visualizations.
-- [ ] P1: Complete browser verification and documentation.
-- [ ] P1: Verify GitHub delivery.
+No open implementation tasks. A hosted deployment is outside this delivery.
 
 ## Technical Context
-Important files: PROJECT_SPEC.md, AGENTS.md
-Architecture decisions: Browser-only application with a DOM-independent TypeScript engine.
-Relevant interfaces: To be implemented.
-Dependencies: React, Vite, Tailwind, Lucide, Vitest.
+Important files: src/engine/mlp.ts, src/hooks/useTraining.ts, src/App.tsx, README.md.
+Architecture decisions: Browser-only application. Training uses a mutable engine ref and publishes detached parameter snapshots. A 40 × 40 heatmap is cached and throttled. Chart history is bounded.
+Relevant interfaces: MLP.forward, MLP.predict, MLP.gradients, MLP.trainEpoch, MLP.measure, useTraining.
+Dependencies: React, Vite, TypeScript, Tailwind, Lucide, Vitest.
 
 ## Verification
-Passing tests: 18 engine and dataset tests.
-Failing tests: None run.
-Build status: npm run build passes, including TypeScript.
-Browser verification: Desktop and 390 px viewport checks passed on an M1 MacBook Air with 8 GB RAM. Verified controls, chart toggles, neuron/sample inspection, and live training at the maximum architecture. No app console warnings or errors observed.
-Untested functionality: Hosted deployment and cross-browser coverage.
+Passing tests: 18 engine and dataset tests after lockfile installation with npm ci.
+Failing tests: None.
+Build status: TypeScript and Vite production build passed.
+Browser verification: Desktop and 390 px checks passed on an Apple M1 MacBook Air with 8 GB RAM. The largest architecture remained interactive while training. Canvas screenshots confirmed the heatmap updated while Play was active. The final desktop run reached 96.7% training accuracy at epoch 84. An earlier run reached 100%. No application console warnings or errors were observed.
+Untested functionality: Additional browser engines and hosted deployment.
 
 ## Known Bugs and Blockers
-Issue: None identified in the application.
-Relevant error: None. Authenticated GitHub CLI returned admin access to the empty private repository.
-Suggested resolution: Verify push results with git ls-remote.
+Issue: None observed during verification.
+Relevant error: None.
+Suggested resolution: None.
 
 ## Immediate Next Action
-Exact task: Document the project and push the final checkpoint.
-Files to inspect or edit: README.md, AGENT_HANDOFF.md, docs/neuroscope.jpg
-Verification command: npm run test and npm run build
-Expected result: Clean main branch with the same verified commit locally and on GitHub.
+Exact task: Resume only if new work is requested.
+Files to inspect or edit: AGENTS.md, PROJECT_SPEC.md, AGENT_HANDOFF.md.
+Verification command: npm run test && npm run build
+Expected result: 18 passing tests and a successful production build.
 
 ## Git Status
-Repository: https://github.com/Hash-ir777/NeuroScope
-Branch: main.
-Last verified remote checkpoint: ec806e2 on main.
-Push status: Working application verified on GitHub.
-Uncommitted changes or blockers: README screenshot captured.
+Repository: https://github.com/Hash-ir777/NeuroScope (private).
+Branch: main, tracking origin/main.
+Last verified remote checkpoint: 326f409, preceding this documentation checkpoint.
+Push status: Milestones through complete functionality pushed and verified. Compare the release commit with refs/heads/main using git ls-remote.
+Uncommitted changes or blockers: None expected after the final delivery checkpoint.
 
 ## Resume Instructions
 Read AGENTS.md and PROJECT_SPEC.md.
