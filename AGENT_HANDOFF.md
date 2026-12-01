@@ -7,13 +7,15 @@ Specification: PROJECT_SPEC.md
 Development instructions: AGENTS.md
 
 ## Current Status
-Current milestone: M0
-Current task: Initialize project and check GitHub access.
-Verified acceptance criteria: 0/22
-Last checkpoint: Initial workspace inspection.
+Current milestone: M1
+Current task: Build the working application around the tested engine.
+Verified acceptance criteria: 5/22
+Last checkpoint: M0 initialization (370b96f).
 
 ## Completed Work
 - [x] Inspected the empty workspace and persisted the project specification and development instructions.
+
+- [x] Verified MLP forward pass, finite differences, deterministic XOR loss reduction and convergence, and all four datasets — src/engine, tests/engine.test.ts.
 
 ## Partially Completed Work
 - GitHub setup — GitHub CLI reports an invalid token.
@@ -31,11 +33,11 @@ Relevant interfaces: To be implemented.
 Dependencies: React, Vite, Tailwind, Lucide, Vitest.
 
 ## Verification
-Passing tests: None run.
+Passing tests: 16 engine and dataset tests.
 Failing tests: None run.
 Build status: Pending.
 Browser verification: Pending.
-Untested functionality: All application features.
+Untested functionality: Browser interface and GitHub delivery.
 
 ## Known Bugs and Blockers
 Issue: GitHub authentication.
@@ -43,17 +45,17 @@ Relevant error: gh auth status reports the active Hash-ir777 token is invalid.
 Suggested resolution: Restore authenticated access for the target repository.
 
 ## Immediate Next Action
-Exact task: Implement a deterministic MLP and numerical tests.
-Files to inspect or edit: src/engine, tests
-Verification command: npm run test
-Expected result: Gradient checks and XOR convergence pass.
+Exact task: Implement browser training controls and visualizations.
+Files to inspect or edit: src/App.tsx, src/components, src/hooks
+Verification command: npm run test and npm run build
+Expected result: Engine tests pass and the application builds.
 
 ## Git Status
 Repository: https://github.com/Hash-ir777/NeuroScope
-Branch: main planned.
+Branch: main.
 Last verified remote checkpoint: None.
 Push status: Pending authentication.
-Uncommitted changes or blockers: New workspace files.
+Uncommitted changes or blockers: Target returned repository not found, and authenticated creation is unavailable.
 
 ## Resume Instructions
 Read AGENTS.md and PROJECT_SPEC.md.
