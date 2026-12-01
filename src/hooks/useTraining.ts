@@ -12,10 +12,10 @@ const UI_INTERVAL = 90
 export type Settings = { dataset: Dataset; activation: Activation; hidden: number[] }
 const defaults: Settings = { dataset: 'xor', activation: 'tanh', hidden: DEFAULT_HIDDEN }
 
-function newSession(settings: Settings, seed: number, points = makeDataset(settings.dataset, SAMPLE_COUNT, DATA_SEED)) {
+function newSession(settings: Settings, seed: number, generation = 0, points = makeDataset(settings.dataset, SAMPLE_COUNT, DATA_SEED)) {
   const model = new MLP(settings.hidden, settings.activation, seed)
   const metrics = model.measure(points, 0)
-  return { model, points, epoch: 0, history: [metrics], metrics }
+  return { model, points, generation, history: [metrics], metrics }
 }
 
 export function useTraining() {
@@ -26,14 +26,13 @@ export function useTraining() {
   const rateRef = useRef(DEFAULT_RATE)
   const [rate, setRate] = useState(DEFAULT_RATE)
   const [running, setRunning] = useState(false)
-  const [view, setView] = useState(() => ({ ...session.current!, revision: 0 }))
+  const [view, setView] = useState(() => ({ ...session.current!, model: session.current!.model.snapshot(), revision: 0 }))
   const frame = useRef<number | null>(null)
   const active = useRef(false)
   const runEpoch = useCallback(() => {
     const current = session.current!
     current.model.trainEpoch(current.points, rateRef.current)
-    current.epoch += 1
-    current.metrics = current.model.measure(current.points, current.epoch)
+    current.metrics = current.model.measure(current.points, current.metrics.epoch + 1)
     if (current.history.length >= HISTORY_LIMIT) {
       current.history = current.history.filter((_, index) => index % 2 === 0)
     }
@@ -42,7 +41,7 @@ export function useTraining() {
 
   const publish = useCallback(() => {
     const current = session.current!
-    const snapshot = { ...current, history: current.history.slice() }
+    const snapshot = { ...current, model: current.model.snapshot(), history: current.history.slice() }
     setView(previous => ({ ...snapshot, revision: previous.revision + 1 }))
   }, [])
 
@@ -87,7 +86,7 @@ export function useTraining() {
     stopLoop()
     setRunning(false)
     const points = next.dataset === settings.dataset ? session.current!.points : undefined
-    session.current = newSession(next, nextSeed, points)
+    session.current = newSession(next, nextSeed, session.current!.generation + 1, points)
     setSeed(nextSeed)
     setSettings(next)
     publish()

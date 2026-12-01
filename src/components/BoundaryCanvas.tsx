@@ -12,15 +12,15 @@ function plot(width: number, height: number) {
   return { size, x: (width - size) / 2 + 8, y: (height - size - 20) / 2 }
 }
 
-export default function BoundaryCanvas({ model, points, sample, revision, running, onSelect }: {
-  model: MLP; points: Point[]; sample: number; revision: number; running: boolean; onSelect: (index: number) => void
+export default function BoundaryCanvas({ model, points, sample, revision, generation, running, onSelect }: {
+  model: MLP; points: Point[]; sample: number; revision: number; generation: number; running: boolean; onSelect: (index: number) => void
 }) {
-  const cache = useRef<{ buffer: HTMLCanvasElement; model: MLP; revision: number; timestamp: number } | null>(null)
+  const cache = useRef<{ buffer: HTMLCanvasElement; generation: number; revision: number; timestamp: number } | null>(null)
   const draw = useCallback((ctx: CanvasRenderingContext2D, width: number, height: number) => {
     const { size, x, y } = plot(width, height)
     const time = performance.now()
     const previous = cache.current
-    if (!previous || previous.model !== model || (previous.revision !== revision && (!running || time - previous.timestamp >= CACHE_INTERVAL))) {
+    if (!previous || previous.generation !== generation || (previous.revision !== revision && (!running || time - previous.timestamp >= CACHE_INTERVAL))) {
       const buffer = previous?.buffer ?? document.createElement('canvas')
       buffer.width = buffer.height = RESOLUTION
       const heatmap = buffer.getContext('2d')!
@@ -38,7 +38,7 @@ export default function BoundaryCanvas({ model, points, sample, revision, runnin
         }
       }
       heatmap.putImageData(image, 0, 0)
-      cache.current = { buffer, model, revision, timestamp: time }
+      cache.current = { buffer, generation, revision, timestamp: time }
     }
     ctx.imageSmoothingEnabled = false
     ctx.drawImage(cache.current!.buffer, x, y, size, size)
@@ -77,7 +77,7 @@ export default function BoundaryCanvas({ model, points, sample, revision, runnin
     ctx.fillStyle = '#b9c6df'
     ctx.fillText('x', x + size / 2, y + size + 29)
     ctx.fillText('y', x - 27, y + size / 2 + 3)
-  }, [model, points, revision, running, sample])
+  }, [model, points, revision, generation, running, sample])
 
   const { ref, width, height } = useCanvas(draw)
   const choosePoint = (event: MouseEvent<HTMLCanvasElement>) => {

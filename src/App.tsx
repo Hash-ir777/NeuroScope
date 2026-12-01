@@ -18,13 +18,13 @@ const lessons = [
 
 export default function App() {
   const training = useTraining()
-  const { model, points, metrics, history, running, play, pause, step, revision } = training
+  const { model, points, metrics, history, running, play, pause, step, revision, generation } = training
   const [samplePick, setSamplePick] = useState({ points, index: 0 })
   const [selection, setSelection] = useState(initialSelection)
   const sample = samplePick.points === points ? samplePick.index : 0
   const point = points[sample]
   const neuron = selection.layer < model.sizes.length && selection.neuron < model.sizes[selection.layer] ? selection : initialSelection
-  const pass = useMemo(() => model.forward(point.x, point.y), [model, point, revision])
+  const pass = useMemo(() => model.forward(point.x, point.y), [model, point])
   const selectSample = (index: number) => setSamplePick({ points, index: (index + points.length) % points.length })
   const reset = () => {
     training.resetSession()
@@ -87,7 +87,7 @@ export default function App() {
               <div className="heading-icon"><Grid2X2 size={16} /></div>
               <h2>Decision boundary</h2>
             </div>
-            <BoundaryCanvas model={model} points={points} sample={sample} running={running} revision={revision} onSelect={selectSample} />
+            <BoundaryCanvas model={model} points={points} sample={sample} running={running} revision={revision} generation={generation} onSelect={selectSample} />
             <div className="probability">
               <div><span>0</span><span>Class 1 probability</span><span>1</span></div>
               <div className="probability-scale" />

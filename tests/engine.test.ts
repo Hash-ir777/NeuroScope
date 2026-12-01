@@ -23,6 +23,25 @@ describe('MLP mathematics', () => {
     expect(model.layers.every(layer => layer.biases.every(bias => bias === 0))).toBe(true)
   })
 
+  it('matches a hand-calculated pass through two hidden layers', () => {
+    const model = new MLP([1, 1], 'relu')
+    model.layers[0] = { weights: [[2, -1]], biases: [-2] }
+    model.layers[1] = { weights: [[-2]], biases: [3] }
+    model.layers[2] = { weights: [[0.5]], biases: [0.5] }
+    const pass = model.forward(0.5, -0.25)
+    expect(pass.logits).toEqual([[-0.75], [3], [2]])
+    expect(pass.values).toEqual([[0.5, -0.25], [0], [3], [1 / (1 + Math.exp(-2))]])
+  })
+
+  it('keeps published predictions stable as training updates the original model', () => {
+    const model = new MLP(DEFAULT_HIDDEN, 'tanh')
+    const snapshot = model.snapshot()
+    const probability = snapshot.predict(point.x, point.y)
+    model.trainEpoch(makeDataset('xor'), 0.08)
+    expect(model.predict(point.x, point.y)).not.toBe(probability)
+    expect(snapshot.predict(point.x, point.y)).toBe(probability)
+  })
+
   it.each(kinds)('checks %s activation derivatives', kind => {
     const { value, slope } = activations[kind]
     for (const z of [-2, -0.4, 0.1, 1.7]) {

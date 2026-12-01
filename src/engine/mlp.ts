@@ -36,6 +36,14 @@ export class MLP {
     this.scratch = this.emptyPass()
   }
 
+  snapshot(): MLP {
+    const copy = new MLP(this.sizes.slice(1, -1), this.activation)
+    this.layers.forEach(({ weights, biases }, index) => {
+      copy.layers[index] = { weights: weights.map(row => row.slice()), biases: biases.slice() }
+    })
+    return copy
+  }
+
   private emptyPass(): Pass {
     return {
       values: this.sizes.map(width => Array<number>(width).fill(0)),
@@ -133,7 +141,9 @@ export class MLP {
     const order = points.slice()
     for (let index = order.length - 1; index > 0; index -= 1) {
       const other = Math.floor(this.shuffle() * (index + 1))
-      ;[order[index], order[other]] = [order[other], order[index]]
+      const point = order[index]
+      order[index] = order[other]
+      order[other] = point
     }
     const gradients = this.emptyGradients()
     for (let start = 0; start < order.length; start += batchSize) {
