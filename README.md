@@ -1,49 +1,48 @@
 # NeuroScope
 
-NeuroScope is an interactive neural network lab for binary classification. Train a multilayer perceptron on synthetic data, watch its decision boundary change, and inspect the weights and activations behind any prediction. Training and visualization run in the browser.
+NeuroScope is a playground for learning how a neural network classifies points on a plane. Train a model, watch its decision boundary move, and inspect what individual neurons do for a selected point. The network is implemented from scratch in TypeScript without external machine learning libraries, and training runs entirely in the browser.
 
-![NeuroScope showing the trained XOR model, network connections, decision boundary, loss curve, and neuron inspector](docs/neuroscope.jpg)
+## Live Demo
 
-## Explore the lab
+[Try NeuroScope](https://neuro-scope-six.vercel.app)
 
-- Start with XOR and a `2 → 6 → 6 → 1` network. **Play** trains continuously, **Pause** stops training, and **Step** advances one epoch.
-- Switch between XOR, concentric circles, Gaussian clusters, and interleaving spirals. Configure one to four hidden layers with up to twelve neurons each, choose ReLU, Tanh, Sigmoid, or Linear, and adjust the learning rate.
-- Select a dataset point on the heatmap or use the sample buttons. Select a network neuron to inspect its activation, pre-activation, bias, and incoming weights for that sample. Curves in the network encode weight sign with color and magnitude with thickness.
-- Switch between loss and accuracy in **Training history**. **Reset weights** increments the initialization seed, keeps the configuration and samples, and starts a new history at epoch 0. **Reset session** restores the default settings, seed, sample, and history.
+## Screenshot
 
-## Run locally
+![NeuroScope showing a trained XOR model, its decision boundary, loss curve, and neuron inspector](docs/neuroscope.jpg)
 
-Use Node.js 22.12 or newer. The lockfile pins the npm dependency tree.
+## Features
+
+- **Train at your own pace.** Play, pause, or step through one epoch at a time. Adjust the learning rate, start over with new weights, or reset the whole session.
+- **Change the model and data.** Choose one to four hidden layers with up to 12 neurons each. Try XOR, concentric circles, Gaussian clusters, or interleaving spirals.
+- **Follow the results.** The heatmap shows how the model classifies different parts of the plane. Watch the boundary change during training and switch between loss and accuracy in the history chart.
+- **Inspect a prediction.** Pick a data point and select a neuron to see its activation, pre-activation, bias, and incoming weights where applicable. In the network diagram, connection color shows the sign of a weight and line thickness shows its magnitude.
+
+## How It Works
+
+The model is a multilayer perceptron (MLP) with two inputs, the point’s x and y coordinates. In a forward pass, each neuron takes a weighted sum of its inputs, adds a bias, and applies an activation function. The hidden layers can use ReLU, tanh, sigmoid, or linear activation. The output always uses sigmoid to give the probability of class 1.
+
+Backpropagation computes how each weight and bias affects binary cross-entropy loss. Mini-batch stochastic gradient descent shuffles the data each epoch, averages gradients over batches of 12 points, and updates the parameters using the selected learning rate.
+
+## Tech Stack
+
+React, TypeScript, Vite, Tailwind CSS, and Lucide icons. Canvas renders the network and decision boundary, SVG renders the charts, and Vitest runs the engine tests.
+
+## Run Locally
+
+Use Node.js 22.12 or later in the 22.x series, or Node.js 24 or later, with npm and Git.
 
 ```bash
+git clone https://github.com/Hash-ir777/NeuroScope.git
+cd NeuroScope
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. Use `npm install` when updating dependencies. The production build can be previewed locally with `npm run preview`.
+Open the local URL printed by Vite.
 
-## Architecture
+## Testing
 
-| Area | Implementation |
-| --- | --- |
-| Engine | TypeScript MLP, activation functions, seeded synthetic datasets, mini-batch SGD, and metrics. The engine has no dependency on browser APIs or React. |
-| Training | A React hook owns the model in a ref, schedules one epoch per animation frame, and publishes parameter and metric snapshots at a throttled cadence. History is capped and downsampled. |
-| Rendering | High-DPI HTML5 Canvas for the network and the cached 40 × 40 probability grid. SVG for the loss and accuracy charts. |
-| Interface | React, Tailwind CSS, custom scientific visualization styles, and Lucide icons. Vite builds the static application. Typing and numerical tests use TypeScript and Vitest. |
-
-The MLP is implemented from scratch so the visualization and tests can inspect exactly the same computations. Each parameter, pre-activation, activation, and gradient is available directly.
-
-## The mathematics
-
-During **forward propagation**, each fully connected layer computes `z = W · a + b`, then applies its activation to `z`. The two input values are the sample’s x and y coordinates. The final sigmoid converts the output logit into a class 1 probability, and a threshold of 0.5 yields the predicted label. Binary cross-entropy is evaluated directly from the logit using a stable softplus form.
-
-During **backpropagation**, the sigmoid and binary cross-entropy give an output delta of `p − y` for prediction `p` and label `y`. Each preceding layer multiplies the downstream delta by the transposed weights and the local activation derivative. The weight gradient is the outer product of the layer delta and previous activations. The bias gradient is the layer delta itself.
-
-Each epoch shuffles the dataset using a seeded generator. For every mini-batch of 12, the optimizer averages the gradients and subtracts the result scaled by the learning rate. ReLU hidden layers use He initialization, other hidden activations and the output use Xavier initialization, and all biases start at zero.
-
-The deterministic XOR test uses 240 samples, data seed 42, model seed 17, two Tanh hidden layers of six neurons, and learning rate 0.08. After 70 epochs, it requires at least 95% training accuracy and loss below one quarter of the initial loss. Central finite differences check every parameter for each activation with a perturbation of `1e-5` and absolute tolerance of `1e-7`.
-
-## Verify
+The gradient checks compare backpropagation with central finite differences for every weight and bias in a small test network, once per activation function. The seeded XOR test runs training twice and checks that the results match, that training accuracy is at least 95% after 70 epochs, and that loss falls below a quarter of its starting value.
 
 ```bash
 npm run test
@@ -51,14 +50,8 @@ npm run typecheck
 npm run build
 ```
 
-The tests cover forward dimensions, a hand-calculated prediction, activation derivatives, numerical gradients, weight and bias updates, model snapshots, numerical stability, dataset reproducibility, and deterministic XOR convergence. Browser smoke checks exercise the controls, canvases, charts, inspector, and a 390 px layout.
-
-## Deploy
-
-Import the GitHub repository into [Vercel](https://vercel.com/docs/frameworks/frontend/vite) using its Vite preset, or into [Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/) using its Vite detection. Use `npm run build` as the build command and `dist` as the output or publish directory. Set a supported Node.js version and grant the chosen host access to the private repository. The app requires no runtime environment variables or server.
-
 ## Limitations
 
-- All displayed metrics use the training dataset. The lab does not provide a separate validation split.
-- Each dataset has 240 fixed, seeded samples. Sessions are held in memory and a page reload restores the defaults.
-- The heatmap is sampled at 40 × 40 and refreshes less often than the network during training. History is progressively downsampled for long sessions.
+- Loss and accuracy are measured on the training data. There is no separate validation split.
+- Each dataset contains 240 samples generated from a fixed seed. Reloading the page restores the default session.
+- The heatmap uses a 40 × 40 grid and refreshes less often than the network diagram during training. The history chart downsamples older results as the session grows.
