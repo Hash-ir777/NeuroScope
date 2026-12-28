@@ -64,10 +64,12 @@ Do not recreate completed functionality.
 Update this handoff and commit the next checkpoint.
 
 ## UI refinement
-- Phase: Implementation on refactor/ui-polish, based on 9197dff.
+- Phase: Ready for visual review on refactor/ui-polish, based on 9197dff.
 - Audit: The deployed and local workspace use a tall introduction, decorative heading icons, separate metric cards, and a mobile visual order that differs from the tab order. Desktop and mobile baselines were captured at XOR epoch 84.
 - Baseline: Three-second browser frame samples at 1440 px measured 30.0 FPS and 31 boundary draws for both default and maximum network sizes.
-- Next: Consolidate the workspace, distinguish connection signs without color, and publish boundary snapshots at their existing lower cadence. Verify all requested viewports and open a pull request for visual review.
 - Implementation: A compact run bar and grid replace the introduction and metric cards. Dataset, layers, and hyperparameters follow the experiment workflow. The visualization view includes dashed negative edges, keyboard neuron selection, and actual chart samples on pointer or keyboard inspection.
 - Performance: Refined browser runs retained 30.0 FPS in the in-app browser and reduced boundary draws from 31 to 15 over three seconds at both tested sizes. The browser environment capped observed frame cadence around 30 FPS.
-- Verification pending: Final width and control checks, screenshots, metadata, and GitHub review.
+- Verification: 18 tests, TypeScript, and Vite build passed. Browser tested every requested width from 320 to 1920 px, plus configuration, training controls, resets, keyboard inspection, live heatmap changes, point selection, and the production build console. Key foreground and focus colors were checked for contrast. Screen reader and cross-browser testing remain open.
+- Visual artifacts: Before and after captures use the default XOR model at epoch 84 and loss 0.0808. The README screenshot and 1200 × 630 social preview show the refined interface.
+- Latest code checkpoint: 46ba6a6. The metadata and review commit follows it on the same branch.
+- Resume: Review the pull request and wait for visual approval before merging or deploying to production. Verify the canonical social image over HTTPS once production serves this revision.
