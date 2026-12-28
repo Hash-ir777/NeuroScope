@@ -1,4 +1,4 @@
-import { ChevronDown, Database, Layers3, Minus, Plus, RotateCcw, SlidersHorizontal, Workflow } from 'lucide-react'
+import { ChevronDown, Minus, Plus } from 'lucide-react'
 import { activations, type Activation } from '../engine/activations'
 import { datasetDetails, type Dataset } from '../engine/datasets'
 import { MAX_LAYERS, MAX_NEURONS } from '../engine/mlp'
@@ -13,11 +13,10 @@ export default function ControlPanel({ training, onResetSession }: {
   const setHidden = (hidden: number[]) => restart({ ...settings, hidden })
   return <aside className="panel settings">
     <div className="panel-header">
-      <div className="heading-icon"><SlidersHorizontal size={16} /></div>
       <h2>Configuration</h2>
     </div>
     <fieldset disabled={running} className="settings-group">
-      <legend><Database size={15} /> Dataset</legend>
+      <legend>Dataset</legend>
       <div className="select-wrap">
         <select aria-label="Dataset" value={settings.dataset} onChange={event => restart({ ...settings, dataset: event.target.value as Dataset })}>
           {Object.entries(datasetDetails).map(([key, dataset]) => <option key={key} value={key}>{dataset.name}</option>)}
@@ -27,24 +26,8 @@ export default function ControlPanel({ training, onResetSession }: {
       <p>{datasetDetails[settings.dataset].description}</p>
       <span className="settings-meta">{training.points.length} samples · 2 classes</span>
     </fieldset>
-    <div className="settings-group">
-      <h3><Workflow size={15} /> Training parameters</h3>
-      <label className="rate-label" htmlFor="rate">Learning rate <output htmlFor="rate">{rate.toFixed(3)}</output></label>
-      <input id="rate" type="range" min="0.005" max="0.2" step="0.005" value={rate}
-        style={{ backgroundSize: `${(rate - 0.005) / 0.195 * 100}% 100%` }}
-        onChange={event => changeRate(event.target.valueAsNumber)} />
-      <div className="range-labels"><span>0.005</span><span>0.200</span></div>
-      <label className="field-label" htmlFor="activation">Hidden activation</label>
-      <div className="select-wrap">
-        <select id="activation" disabled={running} value={settings.activation}
-          onChange={event => restart({ ...settings, activation: event.target.value as Activation })}>
-          {Object.keys(activations).map(key => <option key={key} value={key}>{names[key as Activation]}</option>)}
-        </select>
-        <ChevronDown size={15} />
-      </div>
-    </div>
     <fieldset disabled={running} className="settings-group">
-      <legend><Layers3 size={15} /> Hidden layers</legend>
+      <legend>Hidden layers</legend>
       <div className="layer-list">
         {settings.hidden.map((count, index) => <div className="layer-control" key={index}>
           <span>Layer {index + 1}</span>
@@ -62,11 +45,26 @@ export default function ControlPanel({ training, onResetSession }: {
         <button className="button small" disabled={settings.hidden.length === 1} onClick={() => setHidden(settings.hidden.slice(0, -1))}><Minus size={14} /> Remove</button>
       </div>
     </fieldset>
-    <div className="settings-group reset-group">
-      <div className="seed"><span>Weight seed</span><span>{seed}</span></div>
-      <button className="button reset" onClick={resetWeights} title="Keep configuration and samples, initialize new parameters, and clear history"><RotateCcw size={14} /> Reset weights</button>
-      <button className="button reset session-reset" onClick={onResetSession} title="Restore default settings, sample, seed, and training history">Reset session</button>
-      <p>Reset weights keeps your settings. Reset session restores defaults.</p>
+    <div className="settings-group">
+      <label className="rate-label" htmlFor="rate">Learning rate <output htmlFor="rate">{rate.toFixed(3)}</output></label>
+      <input id="rate" type="range" min="0.005" max="0.2" step="0.005" value={rate}
+        onChange={event => changeRate(event.target.valueAsNumber)} />
+      <div className="range-labels"><span>0.005</span><span>0.200</span></div>
+      <label className="field-label" htmlFor="activation">Hidden activation</label>
+      <div className="select-wrap">
+        <select id="activation" disabled={running} value={settings.activation}
+          onChange={event => restart({ ...settings, activation: event.target.value as Activation })}>
+          {Object.keys(activations).map(key => <option key={key} value={key}>{names[key as Activation]}</option>)}
+        </select>
+        <ChevronDown size={15} />
+      </div>
     </div>
+    <details className="settings-group reset-group">
+      <summary>Reset options</summary>
+      <div className="seed"><span>Weight seed</span><span>{seed}</span></div>
+      <button className="button reset" onClick={resetWeights} title="Keep configuration and samples, initialize new parameters, and clear history">Reset weights</button>
+      <button className="button reset session-reset" onClick={onResetSession} title="Restore default settings, sample, seed, and training history">Reset session</button>
+      <p>Resetting weights keeps your settings. Resetting the session restores defaults.</p>
+    </details>
   </aside>
 }

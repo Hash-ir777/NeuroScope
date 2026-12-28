@@ -8,6 +8,7 @@ export const SAMPLE_COUNT = 240
 const DEFAULT_RATE = 0.08
 const HISTORY_LIMIT = 480
 const UI_INTERVAL = 90
+const BOUNDARY_INTERVAL = 170
 
 export type Settings = { dataset: Dataset; activation: Activation; hidden: number[] }
 const defaults: Settings = { dataset: 'xor', activation: 'tanh', hidden: DEFAULT_HIDDEN }
@@ -26,7 +27,11 @@ export function useTraining() {
   const rateRef = useRef(DEFAULT_RATE)
   const [rate, setRate] = useState(DEFAULT_RATE)
   const [running, setRunning] = useState(false)
-  const [view, setView] = useState(() => ({ ...session.current!, model: session.current!.model.snapshot(), revision: 0 }))
+  const [view, setView] = useState(() => {
+    const model = session.current!.model.snapshot()
+    return { ...session.current!, model, revision: 0, boundaryView: { model, revision: 0 } }
+  })
+  const lastBoundary = useRef(-Infinity)
   const frame = useRef<number | null>(null)
   const active = useRef(false)
   const runEpoch = useCallback(() => {
@@ -39,10 +44,19 @@ export function useTraining() {
     current.history.push(current.metrics)
   }, [])
 
-  const publish = useCallback(() => {
+  const publish = useCallback((forceBoundary = true) => {
     const current = session.current!
     const snapshot = { ...current, model: current.model.snapshot(), history: current.history.slice() }
-    setView(previous => ({ ...snapshot, revision: previous.revision + 1 }))
+    const now = performance.now()
+    const updateBoundary = forceBoundary || now - lastBoundary.current >= BOUNDARY_INTERVAL
+    if (updateBoundary) lastBoundary.current = now
+    setView(previous => {
+      const revision = previous.revision + 1
+      return {
+        ...snapshot, revision,
+        boundaryView: updateBoundary ? { model: snapshot.model, revision } : previous.boundaryView,
+      }
+    })
   }, [])
 
   const stopLoop = useCallback(() => {
@@ -68,7 +82,7 @@ export function useTraining() {
       if (!active.current) return
       runEpoch()
       if (time - lastPublished >= UI_INTERVAL) {
-        publish()
+        publish(false)
         lastPublished = time
       }
       frame.current = requestAnimationFrame(tick)

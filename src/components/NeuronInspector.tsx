@@ -1,4 +1,3 @@
-import { Crosshair } from 'lucide-react'
 import type { Point } from '../engine/datasets'
 import type { MLP, Pass } from '../engine/mlp'
 import { layerName, type Selection } from './NetworkCanvas'
@@ -15,7 +14,6 @@ export default function NeuronInspector({ model, pass, selection, point, sample 
   const incoming = parameters?.weights[neuron]
   return <section className="panel inspector">
     <div className="panel-header">
-      <div className="heading-icon"><Crosshair size={16} /></div>
       <h2>Neuron inspector</h2>
     </div>
     <div className="inspector-body">
