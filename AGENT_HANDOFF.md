@@ -64,7 +64,7 @@ Do not recreate completed functionality.
 Update this handoff and commit the next checkpoint.
 
 ## UI refinement
-- Phase: Ready for visual review on refactor/ui-polish, based on 9197dff.
+- Phase: Production release approved on 2026-12-31. Production initially served the original layout from main.
 - Audit: The deployed and local workspace use a tall introduction, decorative heading icons, separate metric cards, and a mobile visual order that differs from the tab order. Desktop and mobile baselines were captured at XOR epoch 84.
 - Baseline: Three-second browser frame samples at 1440 px measured 30.0 FPS and 31 boundary draws for both default and maximum network sizes.
 - Implementation: A compact run bar and grid replace the introduction and metric cards. Dataset, layers, and hyperparameters follow the experiment workflow. The visualization view includes dashed negative edges, keyboard neuron selection, and actual chart samples on pointer or keyboard inspection.
@@ -72,4 +72,7 @@ Update this handoff and commit the next checkpoint.
 - Verification: 18 tests, TypeScript, and Vite build passed. Browser tested every requested width from 320 to 1920 px, plus configuration, training controls, resets, keyboard inspection, live heatmap changes, point selection, and the production build console. Key foreground and focus colors were checked for contrast. Screen reader and cross-browser testing remain open.
 - Visual artifacts: Before and after captures use the default XOR model at epoch 84 and loss 0.0808. The README screenshot and 1200 × 630 social preview show the refined interface.
 - Latest code checkpoint: 46ba6a6. The metadata and review commit follows it on the same branch.
-- Resume: Review the pull request and wait for visual approval before merging or deploying to production. Verify the canonical social image over HTTPS once production serves this revision.
+- Production candidate: Added larger plot labels, viewport-aware plot sizing, safe-area spacing, and explicit numeric styles. Matched before-and-after captures use the default XOR model at epoch 84 with loss 0.0808.
+- Release checks: All 18 tests, TypeScript, and production build passed. Seven viewport widths from 320 to 1920 px and the training, reset, configuration, and keyboard controls passed in the in-app browser. No console warnings or errors were observed.
+- Release performance: Three-second local browser samples at 1440 px measured 60.0 FPS with 15 boundary redraws at both the default and maximum architectures. The earlier 30 FPS capture used a different browser session.
+- Resume: Verify the deployed title, workspace, and public social image after the fast-forward to main triggers the existing Vercel integration. Compare the hosted asset paths with the local build.

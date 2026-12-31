@@ -24,11 +24,12 @@
   --neutral: #9da79f;
   --radius: 5px;
   --speed: 120ms;
+  --plot-height: clamp(235px, min(30vw, 33svh), 390px);
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-variant-numeric: tabular-nums slashed-zero;
 }
 
-body { margin: 0; }
+body { margin: 0; min-height: 100svh; }
 h1, h2, h3, p, dl, dd { margin: 0; }
 button, select, input, summary, a { touch-action: manipulation; }
 button, summary, select { cursor: pointer; }
@@ -38,8 +39,8 @@ button:disabled, select:disabled { cursor: not-allowed; }
   outline-offset: 3px;
 }
 
-.topbar { border-bottom: 1px solid var(--line); }
-.topbar-inner, .shell { width: min(1600px, 100%); margin-inline: auto; padding-inline: clamp(12px, 2.4vw, 34px); }
+.topbar { padding-top: env(safe-area-inset-top); border-bottom: 1px solid var(--line); }
+.topbar-inner, .shell { width: min(1800px, 100%); margin-inline: auto; padding-inline: max(clamp(12px, 2.4vw, 34px), env(safe-area-inset-left)) max(clamp(12px, 2.4vw, 34px), env(safe-area-inset-right)); }
 .topbar-inner { min-height: 57px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand, .guide-link { display: flex; align-items: center; gap: 9px; }
 .brand svg { color: var(--accent); flex: none; }
@@ -87,7 +88,7 @@ h2 { font-size: .9375rem; font-weight: 650; letter-spacing: -.012em; }
 .metrics { gap: 0; }
 .metrics > div { min-width: 83px; padding-inline: 12px; border-left: 1px solid var(--line); }
 .metrics dt { color: var(--muted); font-size: .75rem; line-height: 1.25; }
-.metrics dd { font: 600 1rem/1.4 var(--mono); }
+.metrics dd { font: 600 1.0625rem/1.4 var(--mono); }
 
 .settings .panel-header { border-bottom: 1px solid var(--line); }
 .settings-group { min-width: 0; border: 0; margin: 13px 0 0; padding: 0 12px 13px; border-bottom: 1px solid var(--line); }
@@ -135,7 +136,7 @@ input[type="range"] { display: block; width: 100%; height: 28px; margin: 4px 0 0
 .weight-legend i.negative { border-top: 2px dashed var(--negative); }
 .weight-legend i.neutral { border-top: 2px dotted var(--neutral); }
 
-.boundary-canvas { display: block; width: 100%; height: clamp(235px, 29vw, 303px); cursor: crosshair; }
+.boundary-canvas { display: block; width: 100%; height: var(--plot-height); cursor: crosshair; }
 .probability { margin: 0 16px; }
 .probability > div:last-child { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font: .75rem/1.45 var(--mono); }
 .probability-scale { height: 6px; background: linear-gradient(90deg, #356d8c, #28332e, #a85b36); }
@@ -154,9 +155,12 @@ input[type="range"] { display: block; width: 100%; height: 28px; margin: 4px 0 0
 .series-toggle button[aria-pressed=true] { border-color: var(--control-line); background: var(--raised); color: var(--text); }
 .chart-wrap { padding: 0 12px 8px; }
 .chart-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; color: var(--muted); font-size: .75rem; padding: 0 2px; }
+.metrics dd, .chart-label span:last-child, .history-chart text, .inspector-values dd, .weight, .architecture, .plot-resolution, .sample-picker div span {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
 .chart-label span:last-child { font-family: var(--mono); min-width: 19ch; text-align: right; }
 .history-chart { display: block; width: 100%; height: 157px; touch-action: pan-y; }
-.history-chart text { fill: var(--muted); font: 11px var(--mono); }
+.history-chart text { fill: var(--muted); font: 12px var(--mono); }
 .history-chart line { stroke: var(--line); stroke-width: 1; }
 .history-chart .chart-cursor { stroke: var(--muted); stroke-dasharray: 3 3; }
 .history-chart .chart-series { stroke: var(--accent); }
@@ -197,11 +201,12 @@ input[type="range"] { display: block; width: 100%; height: 28px; margin: 4px 0 0
   .dashboard { grid-template-columns: minmax(0, 1fr); grid-template-areas: "settings" "run" "network" "boundary" "history" "inspector"; gap: 10px; padding-top: 10px; }
   .settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .settings > .settings-group:nth-child(4) { grid-column: 1 / -1; }
-  .run-bar { position: sticky; top: 0; z-index: 2; padding: 6px 0; background: var(--background); }
+  html { scroll-padding-block-start: calc(92px + env(safe-area-inset-top)); }
+  .run-bar { position: sticky; top: env(safe-area-inset-top); z-index: 2; padding: 6px 0; background: var(--background); }
   .metrics { flex: 1; }
   .metrics > div { flex: 1; padding-inline: 8px; min-width: 65px; }
   .panel-header { padding-inline: 12px; }
-  .boundary-canvas { height: clamp(253px, 80vw, 320px); }
+  .boundary-canvas { height: clamp(253px, min(80vw, 56svh), 320px); }
   .network-footer { padding-inline: 11px; }
 }
 

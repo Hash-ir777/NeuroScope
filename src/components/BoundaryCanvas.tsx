@@ -68,7 +68,7 @@ function BoundaryCanvas({ model, points, sample, revision, generation, onSelect 
     points.forEach(point => drawPoint(point, false))
     drawPoint(points[sample], true)
     ctx.fillStyle = '#adb8ad'
-    ctx.font = '11px ui-monospace, monospace'
+    ctx.font = '12px ui-monospace, monospace'
     ctx.textAlign = 'center'
     for (const [index, label] of ['−1', '0', '1'].entries()) {
       ctx.fillText(label, x + index * size / 2, y + size + 15)
@@ -76,7 +76,7 @@ function BoundaryCanvas({ model, points, sample, revision, generation, onSelect 
     }
     ctx.fillStyle = '#ecefea'
     ctx.fillText('x', x + size / 2, y + size + 29)
-    ctx.fillText('y', x - 27, y + size / 2 + 3)
+    ctx.fillText('y', x - 30, y + size / 2 + 3)
   }, [model, points, revision, generation, sample])
 
   const { ref, width, height } = useCanvas(draw)

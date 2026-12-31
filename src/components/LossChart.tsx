@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import type { Metrics } from '../engine/mlp'
 
 const height = 157
-const left = 42
-const right = 23
+const left = 49
+const right = 26
 const top = 13
 const bottom = 32
 const ticks = [0, 1, 2, 3, 4]
