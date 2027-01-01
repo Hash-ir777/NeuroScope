@@ -19,6 +19,8 @@ NeuroScope is a playground for learning how a neural network classifies points o
 
 ## How It Works
 
+The [training engine](src/engine/mlp.ts) is independent of React so the forward pass and gradients can be tested directly. Implementing them from scratch also gives the interface access to each neuron's weights and intermediate values. The [training hook](src/hooks/useTraining.ts) publishes snapshots for the UI and refreshes the decision boundary less often than the network diagram to avoid redrawing the grid on every training update.
+
 The model is a multilayer perceptron (MLP) with two inputs, the point’s x and y coordinates. In a forward pass, each neuron takes a weighted sum of its inputs, adds a bias, and applies an activation function. The hidden layers can use ReLU, tanh, sigmoid, or linear activation. The output always uses sigmoid to give the probability of class 1.
 
 Backpropagation computes how each weight and bias affects binary cross-entropy loss. Mini-batch stochastic gradient descent shuffles the data each epoch, averages gradients over batches of 12 points, and updates the parameters using the selected learning rate.
@@ -49,6 +51,10 @@ npm run test
 npm run typecheck
 npm run build
 ```
+
+## Deploy
+
+Run `npm run build` and serve the generated `dist/` directory on a static host. The deployed app trains and renders in the browser, with no API server, credentials, or environment variables required.
 
 ## Limitations
 

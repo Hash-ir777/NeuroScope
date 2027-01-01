@@ -76,3 +76,9 @@ Update this handoff and commit the next checkpoint.
 - Release checks: All 18 tests, TypeScript, and production build passed. Seven viewport widths from 320 to 1920 px and the training, reset, configuration, and keyboard controls passed in the in-app browser. No console warnings or errors were observed.
 - Release performance: Three-second local browser samples at 1440 px measured 60.0 FPS with 15 boundary redraws at both the default and maximum architectures. The earlier 30 FPS capture used a different browser session.
 - Resume: Verify the deployed title, workspace, and public social image after the fast-forward to main triggers the existing Vercel integration. Compare the hosted asset paths with the local build.
+
+
+## Portfolio documentation
+
+- Documented the separation between the TypeScript training engine and React, snapshot updates, and static deployment in the README.
+- Reran the 18 engine tests, TypeScript checks, and production build. The public Vercel app loaded, and a single training step advanced the epoch and updated the loss.
